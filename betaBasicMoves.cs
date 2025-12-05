@@ -9,7 +9,11 @@ public class Player : MonoBehaviour
     [SerializeField] private float jumpForce = 4.5f;
     private Animator anim;
     bool facingRight = true;
-    
+    [SerializeField] private float groundCheckDistance;
+    [SerializeField] private bool isGrounded;
+    [SerializeField] private LayerMask whatIsGround;
+    /*Basicamente, tudo que você pensa que não da pra fazer na programação dá pra resolver com váriaveis
+     No caso de facingRight, criamos uma variável do tipoBool, e atríbuimos a ela valores de verdadeiro e falso, sendo verdade */
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -23,6 +27,7 @@ public class Player : MonoBehaviour
         HandleJump();
         HandleAnimations();
         HandleFlip();
+        GroundCheck();
     }
    
     private void HandleAnimations()
@@ -48,7 +53,9 @@ public class Player : MonoBehaviour
 
     private void Jump()
     {
-        rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce); //altera o valor do eixo y, fazendo o objeto pular;
+        if (isGrounded) {
+        rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
+        } //altera o valor do eixo y, fazendo o objeto pular;
     }
 
     private void Movement()
@@ -77,6 +84,24 @@ public class Player : MonoBehaviour
         facingRight = !facingRight;
     }
 
+    private void OnDrawGizmos()//desenha uma linha entre a posição do player e o chão, pode ser ajustado e é ilustrativo.
+
+    {
+        Gizmos.DrawLine(transform.position, transform.position + new Vector3(0, -groundCheckDistance));   
+    }
+
+    private void GroundCheck()// atribui ao bool isGrounded a colisão entre o player e o chão, determinado por um raio que vai da posição do player até o chão
+    {
+        isGrounded = Physics2D.Raycast(transform.position, Vector2.down, groundCheckDistance, whatIsGround);
+        //.Raycast: cria uma espécie de linha, raio, tem função dentro da engine diferente de Gizmos.DrawLine
+        //transform.position: posição atual do player
+        //Vector2.down: direção do raio
+        //groundCheckDistance: distância do raio
+        //whatIsGround: determina o layerMask que o raio toca
+
+        //layerMask é como uma máscara que se atribui a diferentes tipos de objetos e que pode ser usado para detectar colisões e assim decidir diferentes comportamentos.
+        //por exemplo, pode se atribuir um layerMask de lava, e assim relacionar a ele um código em que um player tome dano ao tocar nessa máscara.
+    }
 
 
 
